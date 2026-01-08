@@ -1,0 +1,552 @@
+/* ============================================================ */
+/* 1. الإعدادات العامة والمتغيرات (General Settings)             */
+/* ============================================================ */
+:root {
+    --gold: #d3bb60;
+    --green: #314e52;
+    --white: #fff;
+    --gray: #e7e6e1;
+    --bg: #1e2a2c;
+    --sidebar-width: 260px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    display: flex;
+    flex-direction: row;
+    /* عرضي في الكمبيوتر */
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 0);
+    background-size: 30px 30px;
+}
+
+/* ============================================================ */
+/* 2. القائمة الجانبية (Sidebar)                                 */
+/* ============================================================ */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--green);
+    padding: 2rem 1.5rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 0);
+    background-size: 30px 30px;
+    z-index: 100;
+}
+
+.logo-area {
+    color: var(--gold);
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+}
+
+.side-nav a {
+    display: block;
+    color: var(--gray);
+    text-decoration: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: 0.3s ease;
+    text-align: right;
+}
+
+.side-nav a.active,
+.side-nav a:hover {
+    background: var(--gold);
+    color: var(--green);
+    font-weight: bold;
+    transform: translateX(-5px);
+}
+
+/* ============================================================ */
+/* 3. المحتوى الرئيسي (Main Content)                            */
+/* ============================================================ */
+.main-content {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    background: linear-gradient(135deg, #1e2a2c 0%, #2c3e40 100%);
+    width: 100%;
+}
+
+.page-section {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.page-section.active {
+    display: block;
+}
+
+/* ============================================================ */
+/* 4. كروت الإحصائيات (Stats Grid)                               */
+/* ============================================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    /* مرونة تلقائية */
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid var(--green);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.stat-icon.gold {
+    background: var(--gold);
+    color: var(--green);
+}
+
+.stat-icon.green {
+    background: var(--green);
+    color: var(--gold);
+}
+
+/* ============================================================ */
+/* 5. الرسوم البيانية (Charts & Layout)                         */
+/* ============================================================ */
+.charts-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    /* تقسيم 66% إلى 33% */
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.chart-box,
+.recent-activity {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================================ */
+/* 6. الجداول والمدخلات (Tables & Inputs)                        */
+/* ============================================================ */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    /* يسمح بالتمرير في الموبايل */
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+    /* لضمان عدم انضغاط الجدول جداً */
+}
+
+th,
+td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.form-container,
+.calc-card {
+    background: var(--green);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    border-bottom: 4px solid var(--gold);
+}
+
+.inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+
+}
+
+input,
+select {
+    background: var(--gray);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--bg);
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    outline: none;
+}
+
+/* ============================================================ */
+/* 7. المودال (Modal - Card Details)                             */
+/* ============================================================ */
+.modal-content {
+    background: var(--green);
+    margin: 10% auto;
+    padding: 25px;
+    width: 90%;
+    /* مرن للموبايل */
+    max-width: 450px;
+    border-radius: 15px;
+    border: 2px solid var(--gold);
+    position: relative;
+}
+
+.section-header {
+    padding: 1rem;
+
+}
+
+.section-header h2 {
+    padding-right: 0.6rem;
+    padding-bottom: 0.5rem;
+}
+
+.section-header input {
+    outline: none;
+    padding: 1rem;
+}
+
+.form-container {
+    padding: 1.5rem;
+
+}
+
+.primary-btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    border-radius: 5px;
+    margin-top: 1rem;
+    background-color: var(--gold);
+    outline: none;
+    padding: 0.7rem 1.2rem;
+}
+
+/************************************************************************************************************************/
+
+/* =========================================
+   تحديث المودال (النافذة المنبثقة) - تصميم عصري
+   ========================================= */
+
+/* 1. الخلفية (الكونتينر) - شفافة تماماً وغير مزعجة */
+.modal {
+    display: none;
+    /* مخفي افتراضياً */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    /* إلغاء اللون الأسود والبلور لتبدو النافذة طافية */
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: none;
+    /* إلغاء التغبيش */
+    animation: fadeIn 0.3s ease;
+}
+
+/* 2. جسم الكارت (التصميم التريندي) */
+.modal-content.small-modal {
+    background: #1a1a1a;
+    /* لون داكن شيك */
+    margin: 10% auto;
+    /* مسافة من فوق */
+    padding: 25px;
+    border: 1px solid #d3bb60;
+    /* حدود ذهبية رفيعة */
+    width: 90%;
+    max-width: 400px;
+    /* حجم ملموم */
+    border-radius: 16px;
+    /* حواف دائرية ناعمة */
+
+    /* الظل الاحترافي (بدل تعتيم الشاشة) */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+        0 0 15px rgba(211, 187, 96, 0.2);
+    /* توهج ذهبي خفيف */
+
+    position: relative;
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* حركة نطاطة (Spring) */
+}
+
+/* 3. تنسيق المدخلات داخل الكارت */
+.modal-content input,
+.modal-content textarea {
+    background: #252525;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #fff;
+    padding: 12px;
+    transition: all 0.3s ease;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    border-color: #d3bb60;
+    box-shadow: 0 0 8px rgba(211, 187, 96, 0.3);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+/* 4. زر الإغلاق (X) */
+.close {
+    color: #888;
+    float: left;
+    /* عشان يبقى على الشمال */
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    line-height: 20px;
+}
+
+.close:hover {
+    color: #d3bb60;
+    transform: rotate(90deg);
+    /* حركة دوران عند اللمس */
+}
+
+/* 5. أنيميشن الظهور (حركات احترافية) */
+@keyframes slideUp {
+    from {
+        transform: translateY(50px) scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/****************************************************************************************************************************/
+/*الالة حاسبة */
+.tabs {
+    margin: 2rem 0;
+}
+
+.tabs .tab-btn {
+    padding: 1rem 1.5rem;
+    width: 33%;
+    background-color: var(--gold);
+    outline: none;
+    border: none;
+    border-radius: 5px;
+    color: var(--green);
+    font-size: 1rem;
+    font-weight: 800;
+    transition: 0.3s ease-in-out;
+}
+
+.tabs .tab-bt:hover {
+    background-color: var(--bg);
+    color: var(--gold);
+}
+
+.curtain-card {
+    background-color: var(--bg);
+    margin: 2rem 0;
+    border-radius: 5px;
+    padding: 1rem;
+}
+
+.curtain-card .inputs-grid {
+    margin: 1rem;
+}
+
+.layer-actions {
+    padding: 1rem;
+}
+
+.layer-actions .secondary-btn,
+.danger-btn {
+    padding: 1rem;
+    width: 49.5%;
+    border: none;
+    background: var(--green);
+    color: var(--gold);
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 800;
+
+}
+
+.actions-row button {
+    color: var(--green);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.actions-row button:hover {}
+
+.actions-row .secondary-btn {
+    background-color: var(--gold);
+    width: 100%;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 3px;
+}
+
+
+/**********************************/
+/* تنسيق قسم المعاينة السريعة */
+.preview-container {
+    margin: 30px 0;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(211, 187, 96, 0.3);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.preview-title {
+    color: #d3bb60;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+}
+
+.preview-summary {
+    margin-top: 20px;
+    text-align: left;
+    padding: 15px;
+    background: rgba(211, 187, 96, 0.1);
+    border-radius: 8px;
+    font-size: 1.2rem;
+    color: #fff;
+}
+
+#preview-grand-total {
+    color: #d3bb60;
+    margin-right: 10px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================================ */
+/* 8. التجاوب مع الشاشات (Responsive Design - Media Queries)     */
+/* ============================================================ */
+
+/* للشاشات المتوسطة والصغيرة (Tablets & Phones) */
+@media (max-width: 992px) {
+    body {
+        flex-direction: column;
+        /* القائمة فوق والمحتوى تحت */
+    }
+
+    .sidebar {
+        width: 100%;
+        border-left: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+    }
+
+    .side-nav {
+        display: flex;
+        overflow-x: auto;
+        /* قائمة أفقية قابلة للسحب */
+        gap: 10px;
+        padding-bottom: 5px;
+    }
+
+    .side-nav a {
+        margin-bottom: 0;
+        white-space: nowrap;
+        /* منع انقسام النص */
+    }
+
+    .charts-row {
+        grid-template-columns: 1fr;
+        /* الرسوم البيانية فوق بعضها */
+    }
+}
+
+/* للهواتف الصغيرة جداً */
+@media (max-width: 480px) {
+    .main-content {
+        padding: 1rem;
+    }
+
+    .tab-btn {
+        width: 45%;
+        /* تكبير الأزرار لتسهيل الضغط */
+        margin-left: 5px;
+    }
+
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* ============================================================ */
+/* 9. الحركات (Animations)                                       */
+/* ============================================================ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

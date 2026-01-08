@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>نظام الفارس للديكور | CRM</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-area"><span>احمد ابو الجمل</span></div>
+        <nav class="side-nav">
+            <a href="#" class="active" onclick="showSection('dashboard-section', this)">
+                <i class="fas fa-chart-pie"></i> الإحصائيات
+            </a>
+            <a href="#" onclick="showSection('customer-section', this)">
+                <i class="fas fa-users-cog"></i> إدارة العملاء
+            </a>
+            <a href="#" onclick="showSection('calc-section', this)">
+                <i class="fas fa-calculator"></i> الحاسبة الذكية
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <section id="dashboard-section" class="page-section active">
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon gold"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="stat-info">
+                        <h3>إجمالي المبيعات</h3>
+                        <p id="total-sales-dash">0.00 د.إ</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-info">
+                        <h3>عدد العملاء</h3>
+                        <p id="active-clients-dash">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-box">
+                    <h3>مخطط الطلبات الشهري</h3><canvas id="ordersChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>توزيع الخدمات</h3><canvas id="servicesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="recent-activity glass">
+                <h3>🕒 أحدث 5 عملاء</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-customers-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="customer-section" class="page-section">
+            <div class="section-header">
+                <h2>إدارة العملاء</h2>
+                <input type="text" id="search-input" oninput="searchCustomers()"
+                    placeholder="ابحث بالاسم أو رقم الهاتف...">
+            </div>
+
+            <div class="form-container">
+                <div class="inputs-grid">
+                    <input type="text" id="cust-name" placeholder="اسم العميل">
+                    <input type="text" id="cust-phone" placeholder="رقم الهاتف">
+                    <input type="text" id="cust-address" placeholder="العنوان">
+                    <input type="text" id="cust-notes" placeholder="ملاحظات">
+                </div>
+                <button class="primary-btn" onclick="saveCustomerLocal()">إضافة عميل جديد</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>العنوان</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="calc-section" class="page-section">
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'curtain-tab')">حاسبة الستائر</button>
+                <button class="tab-btn" onclick="openTab(event, 'carpet-tab')">حاسبة السجاد</button>
+                <button class="tab-btn" onclick="openTab(event, 'wall-tab')">حاسبة ورق الجدران</button>
+            </div>
+
+            <div id="curtain-tab" class="tab-content active">
+                <div id="curtain-calculator" class="calculator-wrapper">
+
+                    <h2 class="section-title"> حاسبة الستائر</h2>
+
+                    <div id="curtains-wrapper">
+
+                        <div class="curtain-card" data-curtain-id="1">
+                            <h3>ستارة رقم 1</h3>
+
+                            <div class="inputs-grid">
+                                <input type="number" class="c-width" required placeholder="عرض الستارة (سم) *">
+                                <input type="number" class="c-height" required placeholder="ارتفاع الستارة (سم) *">
+                                <input type="number" class="c-sewing-price" required placeholder="سعر متر الخياطة *">
+                            </div>
+
+                            <div class="inputs-grid">
+                                <input type="number" class="c-tassel-price" placeholder="سعر متر الطربوش">
+                                <input type="number" class="c-side-hold" placeholder="سعر المسكة الجانبية">
+                                <input type="number" class="c-hook" placeholder="سعر المربط">
+                            </div>
+
+                            <div class="layers-wrapper">
+                                <div class="layer-card" data-layer-id="1">
+                                    <h4>طبقة 1</h4>
+                                    <div class="inputs-grid">
+                                        <input type="text" class="l-name" required
+                                            placeholder="اسم الطبقة (بلاك أوت / شيفون...) *">
+                                        <input type="number" class="l-fab-width" required
+                                            placeholder="عرض القماش (سم) *">
+                                        <input type="number" class="l-fab-price" required
+                                            placeholder="سعر متر القماش *">
+                                        <input type="number" class="l-gather" required placeholder="الكرمشة *">
+                                    </div>
+                                    <div class="inputs-grid">
+                                        <select class="l-rail-type" required>
+                                            <option value="">نوع الريل *</option>
+                                            <option>ريل عادي</option>
+                                            <option>ريل ويفي</option>
+                                            <option>ريل امريكي</option>
+                                            <option>ريل روماني</option>
+                                            <option>ريل استيل</option>
+                                            <option>ريل خشب</option>
+                                        </select>
+                                        <input type="number" class="l-rail-price" required
+                                            placeholder="سعر متر الريل *">
+                                    </div>
+                                    <div class="layer-actions">
+                                        <button class="secondary-btn"
+                                            onclick="addLayer(this.closest('.curtain-card').dataset.curtainId)">إضافة
+                                            طبقة</button>
+                                        <button class="danger-btn" onclick="removeLayer(this)">حذف الطبقة</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="quick-preview-area" class="preview-container glass" style="display:none;">
+                        <h3 class="preview-title"><i class="fas fa-file-invoice-dollar"></i> معاينة الحساب السريعة</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>الستارة</th>
+                                        <th>الطبقات</th>
+                                        <th>إجمالي القماش</th>
+                                        <th>السعر (شامل الضريبة)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="preview-body"></tbody>
+                            </table>
+                        </div>
+                        <div class="preview-summary">
+                            <span>الإجمالي الكلي للطلب:</span>
+                            <strong id="preview-grand-total">0.00</strong> <span>د.إ</span>
+                        </div>
+                    </div>
+
+                    <div id="customer-linking-area" class="linking-section glass"
+                        style="display:none; margin-top: 20px;">
+
+                        <div id="selected-client-card" class="selected-client-box" style="display:none;">
+                            <div class="client-info">
+                                <span class="icon"><i class="fas fa-user-check"></i></span>
+                                <div>
+                                    <h4 id="selected-client-name">اسم العميل</h4>
+                                    <p id="selected-client-phone">050xxxxxxx</p>
+                                </div>
+                            </div>
+                            <button class="change-btn" onclick="resetClientSelection()">تغيير</button>
+                        </div>
+
+                        <div id="search-box-container" class="search-container">
+                            <label style="display:block; margin-bottom:10px; color:var(--gold);">👤 لمن هذه الفاتورة؟
+                                (ابحث برقم الهاتف):</label>
+                            <div class="search-wrapper" style="position: relative;">
+                                <input type="tel" id="client-search-input" dir="ltr"
+                                    style="text-align: right; letter-spacing: 2px; font-weight: bold; width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #d3bb60; background: rgba(255,255,255,0.05); color: #fff;"
+                                    placeholder="05xxxxxxxx" oninput="handlePhoneSearch(this.value)">
+                                <div id="search-results-dropdown" class="dropdown-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="final-actions" style="margin-top: 20px; text-align: left;">
+                            <button id="btn-save-transaction" class="primary-btn" disabled
+                                onclick="saveTransactionToSheet()" style="background-color: #2ecc71;">
+                                <i class="fas fa-save"></i> حفظ في ملف العميل
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="actions-row">
+                        <button class="secondary-btn" onclick="addCurtain()"> إضافة ستارة جديدة</button>
+                        <button class="primary-btn" onclick="calculateCurtains()">احسب السعر</button>
+                        <button class="primary-btn gold">تنزيل الكوتيشن</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="carpet-tab" class="tab-content"></div>
+        </section>
+    </main>
+
+
+
+    <div id="quick-add-modal" class="modal">
+        <div class="modal-content small-modal">
+            <span class="close" onclick="closeQuickAdd()">&times;</span>
+            <h3>⚡ إضافة عميل جديد</h3>
+
+            <div class="inputs-grid">
+                <input type="text" id="quick-name" placeholder="اسم العميل *" required>
+                <input type="tel" id="quick-phone" placeholder="رقم الهاتف *" required>
+                <input type="text" id="quick-address" placeholder="العنوان (الإمارة - المنطقة)">
+                <textarea id="quick-notes" placeholder="ملاحظات (مثال: يفضل الاتصال بعد الظهر)" rows="2"></textarea>
+            </div>
+
+            <div>
+                <button onclick="saveQuickClient()">حفظ واختيار العميل</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="curtain-calculator.js"></script>
+</body>
+
+</html>
