@@ -419,3 +419,294 @@ function saveTransactionToSheet() {
         btn.disabled = false;
     }
 }
+// ============================================================
+// 6. وظيفة التنقل بين التابات (الستائر - السجاد - الورق)
+// ============================================================
+function openTab(evt, tabName) {
+    // 1. إخفاء جميع محتويات التابات
+    const tabContents = document.getElementsByClassName("tab-content");
+    for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].style.display = "none";
+    }
+
+    // 2. إزالة كلاس "active" من جميع الزراير
+    const tabLinks = document.getElementsByClassName("tab-btn");
+    for (let i = 0; i < tabLinks.length; i++) {
+        tabLinks[i].classList.remove("active");
+    }
+
+    // 3. إظهار التاب المطلوب وإضافة كلاس "active" للزرار اللي ضغطت عليه
+    const selectedTab = document.getElementById(tabName);
+    if (selectedTab) {
+        selectedTab.style.display = "block";
+    }
+
+    // تنشيط الزرار الحالي
+    if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add("active");
+    }
+}
+
+
+
+
+
+
+// ============================================================
+// 🏭 كود منطق حاسبة السجاد + نظام الفاتورة
+// ============================================================
+
+// تعريف المتغيرات العامة الخاصة بالسجاد
+let carpetRooms = [];           // مصفوفة لتخزين الغرف المضافة
+let carpetSelectedClient = null; // لتخزين بيانات العميل المختار للفاتورة
+
+// ============================================================
+// 1️⃣ دالة إضافة غرفة وحساب التكلفة (Add Room Logic)
+// ============================================================
+function addCarpetRoom() {
+    // 1. تعريف عناصر الإدخال من الـ HTML
+    const nameInput = document.getElementById('carpet-room-name');
+    const widthInput = document.getElementById('carpet-width');
+    const lengthInput = document.getElementById('carpet-length');
+    const priceInput = document.getElementById('carpet-price');
+
+    // 2. جلب القيم وتحويلها لأرقام
+    const name = nameInput.value.trim();
+    const width = parseFloat(widthInput.value);
+    const length = parseFloat(lengthInput.value);
+    const price = parseFloat(priceInput.value);
+
+    // 3. التحقق من صحة البيانات (منع الحقول الفارغة أو الأرقام السالبة)
+    if (!name || isNaN(width) || isNaN(length) || isNaN(price) || width <= 0) {
+        alert("⚠️ يرجى ملء جميع البيانات بشكل صحيح (أرقام فقط للمقاسات)");
+        return;
+    }
+
+    // 4. المعادلة الحسابية: (مساحة × سعر المتر × 1.05 ضريبة القيمة المضافة)
+    const area = width * length;
+    const vatRate = 1.05; // نسبة الضريبة 5%
+    const finalPrice = (area * price * vatRate);
+
+    // 5. إضافة الغرفة للمصفوفة
+    carpetRooms.push({
+        id: Date.now(),          // رقم مميز للحذف لاحقاً
+        name: name,
+        area: area.toFixed(2),   // تقريب لرقمين عشريين
+        price: price.toFixed(2),
+        final: finalPrice.toFixed(2)
+    });
+
+    // 6. تحديث الجدول وتنظيف الخانات لاستقبال غرفة جديدة
+    renderCarpetTable();
+
+    // تفريغ الخانات
+    nameInput.value = "";
+    widthInput.value = "";
+    lengthInput.value = "";
+    priceInput.value = "";
+
+    // التركيز على خانة الاسم للكتابة السريعة
+    nameInput.focus();
+}
+
+// ============================================================
+// 2️⃣ دالة رسم الجدول وتحديث الواجهة (Render Table)
+// ============================================================
+function renderCarpetTable() {
+    const tbody = document.getElementById('carpet-body');
+    const previewArea = document.getElementById('carpet-preview-area');
+    const linkingArea = document.getElementById('carpet-linking-area'); // قسم ربط العميل
+    const grandTotalEl = document.getElementById('carpet-grand-total');
+
+    tbody.innerHTML = ""; // مسح الجدول القديم
+    let totalSum = 0;     // متغير لتجميع الإجمالي
+
+    // أ: لو مفيش غرف، نخفي الجدول وقسم العميل
+    if (carpetRooms.length === 0) {
+        previewArea.style.display = "none";
+        linkingArea.style.display = "none";
+        return;
+    }
+
+    // ب: لو فيه غرف، نظهر الجدول وقسم العميل
+    previewArea.style.display = "block";
+    linkingArea.style.display = "block"; // 🔥 هنا يظهر قسم "لمن الفاتورة" تلقائياً
+
+    // ج: رسم الصفوف داخل الجدول
+    carpetRooms.forEach((room, index) => {
+        totalSum += parseFloat(room.final); // جمع السعر النهائي
+
+        const tr = `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${room.name}</td>
+                <td dir="ltr">${room.area} m²</td>
+                <td>${room.price}</td>
+                <td style="font-weight:bold; color:var(--gold);">${room.final} د.إ</td>
+                <td>
+                    <button onclick="removeCarpetRoom(${room.id})" style="color:#e74c3c; background:none; border:none; cursor:pointer;" title="حذف الغرفة">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', tr);
+    });
+
+    // د: تحديث الرقم النهائي
+    grandTotalEl.innerText = totalSum.toFixed(2);
+
+    // هـ: تمرير الشاشة للأسفل عشان العميل يشوف المجموع وقسم الربط
+    previewArea.scrollIntoView({ behavior: 'smooth' });
+}
+
+// دالة حذف غرفة من الجدول
+function removeCarpetRoom(id) {
+    if (confirm("هل أنت متأكد من حذف هذه الغرفة؟")) {
+        carpetRooms = carpetRooms.filter(r => r.id !== id); // فلترة المصفوفة
+        renderCarpetTable(); // إعادة رسم الجدول
+    }
+}
+
+// ============================================================
+// 3️⃣ منطق ربط العميل والبحث (Client Linking Logic)
+// ============================================================
+
+// أ: البحث في قاعدة العملاء (يعتمد على المصفوفة العامة customers)
+function handleCarpetSearch(query) {
+    const dropdown = document.getElementById('carpet-search-results');
+    dropdown.innerHTML = '';
+
+    // تنظيف الرقم من أي رموز غير رقمية
+    const cleanNumber = query.replace(/[^0-9]/g, '');
+
+    // لا تبدأ البحث إلا بعد كتابة 3 أرقام
+    if (cleanNumber.length < 3) {
+        dropdown.style.display = 'none';
+        return;
+    }
+
+    // البحث في مصفوفة customers الموجودة في script.js الرئيسي
+    // (نتأكد الأول إن المصفوفة موجودة لتجنب الأخطاء)
+    const matches = typeof customers !== 'undefined' ? customers.filter(c => String(c.phone).includes(cleanNumber)) : [];
+
+    dropdown.style.display = 'block';
+
+    if (matches.length > 0) {
+        // لو لقينا نتائج، نعرضها
+        matches.forEach(c => {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            item.innerHTML = `
+                <div style="display:flex; justify-content:space-between; width:100%;">
+                    <strong style="color:#d3bb60;">${c.phone}</strong>
+                    <span>${c.name}</span>
+                </div>`;
+            // عند الضغط، نختار العميل
+            item.onclick = () => selectCarpetClient(c);
+            dropdown.appendChild(item);
+        });
+    } else {
+        // لو مفيش نتائج، نعرض خيار "إضافة عميل جديد"
+        dropdown.innerHTML = `
+            <div class="dropdown-item" onclick="openQuickAddWithPhone('${cleanNumber}')" style="color:#2ecc71; font-weight:bold;">
+                <i class="fas fa-plus-circle"></i> رقم جديد؟ اضغط لإضافة ${cleanNumber}
+            </div>`;
+    }
+}
+
+// ب: اختيار العميل وتفعيل زر الحفظ
+function selectCarpetClient(client) {
+    carpetSelectedClient = client; // تخزين العميل في المتغير
+
+    // إخفاء خانة البحث وإظهار كارت العميل المختار
+    document.getElementById('carpet-search-box-container').style.display = 'none';
+    document.getElementById('carpet-search-results').style.display = 'none';
+
+    const card = document.getElementById('carpet-selected-client-card');
+    document.getElementById('carpet-client-name').innerText = client.name;
+    document.getElementById('carpet-client-phone').innerText = client.phone;
+    card.style.display = 'flex'; // إظهار الكارت
+
+    // تفعيل زر الحفظ النهائي
+    const btn = document.getElementById('btn-save-carpet');
+    btn.disabled = false;
+    btn.classList.add('pulse-anim'); // إضافة تأثير نبض للزر
+}
+
+// ج: إلغاء اختيار العميل (زر تغيير)
+function resetCarpetClientSelection() {
+    carpetSelectedClient = null; // تفريغ المتغير
+
+    // التبديل بين الكارت وخانة البحث
+    document.getElementById('carpet-selected-client-card').style.display = 'none';
+    document.getElementById('carpet-search-box-container').style.display = 'block';
+
+    // تنظيف خانة البحث والتركيز عليها
+    const searchInput = document.getElementById('carpet-search-input');
+    searchInput.value = '';
+    searchInput.focus();
+
+    // قفل زر الحفظ تاني
+    document.getElementById('btn-save-carpet').disabled = true;
+}
+
+// ============================================================
+// 4️⃣ دالة الحفظ في جوجل شيت (Save to Google Sheet)
+// ============================================================
+function saveCarpetTransaction() {
+    // جلب الإجمالي النهائي
+    const totalAmount = parseFloat(document.getElementById('carpet-grand-total').innerText);
+
+    // تحقق أمان أخير
+    if (!carpetSelectedClient || totalAmount <= 0) {
+        alert("⚠️ خطأ: يجب اختيار عميل والتأكد من وجود غرف في الجدول!");
+        return;
+    }
+
+    // تغيير شكل الزرار ليدل على التحميل
+    const btn = document.getElementById('btn-save-carpet');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+    btn.disabled = true;
+
+    // تجهيز حزمة البيانات للإرسال
+    const transactionData = {
+        type: 'transaction',              // مفتاح التوجيه لورقة العمليات
+        clientName: carpetSelectedClient.name,
+        clientPhone: carpetSelectedClient.phone,
+        clientAddress: carpetSelectedClient.address || "استلام من المعرض",
+        serviceType: "بيع سجاد",          // 🔴 نوع الخدمة المميز للسجاد
+        total: totalAmount,
+        // دمج أسماء الغرف ومساحاتها في نص واحد للتفاصيل
+        details: carpetRooms.map(r => `${r.name} (${r.area}m²)`).join(' + ')
+    };
+
+    // الإرسال للسيرفر (Apps Script)
+    if (typeof scriptURL !== 'undefined') {
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(transactionData)
+        }).then(() => {
+            // نجاح العملية
+            alert(`✅ تم حفظ فاتورة السجاد بنجاح للعميل: ${carpetSelectedClient.name}`);
+            btn.innerHTML = '<i class="fas fa-check"></i> تم الحفظ';
+
+            // إعادة الزر لطبيعته بعد 3 ثواني
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 3000);
+        }).catch(err => {
+            // فشل العملية
+            console.error(err);
+            alert("❌ حدث خطأ في الاتصال بالسيرفر");
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    } else {
+        alert("⚠️ رابط السيرفر (scriptURL) غير معرف!");
+        btn.disabled = false;
+    }
+}

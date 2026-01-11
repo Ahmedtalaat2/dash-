@@ -156,81 +156,180 @@ function showSection(id, el) {
 // ============================================================
 // الجزء (7): دالة حفظ العميل من قسم "إدارة العملاء"
 // ============================================================
+// ============================================================
+// الجزء (7): دالة حفظ العميل الجديدة (الذكية)
+// ============================================================
+// ============================================================
+// الجزء (7): دالة حفظ العميل الجديدة (الذكية)
+// ============================================================
+
 function saveCustomerLocal() {
-    // 1. تعريف الخانات (IDs الخاصة بقسم إدارة العملاء)
     const nameInput = document.getElementById('cust-name');
     const phoneInput = document.getElementById('cust-phone');
     const addrInput = document.getElementById('cust-address');
     const notesInput = document.getElementById('cust-notes');
+    const saveBtn = document.getElementById('btn-save-cust');
 
-    // 2. التأكد من وجود البيانات
-    if (!nameInput || !phoneInput) return;
-
-    if (!nameInput.value || !phoneInput.value) {
-        alert("⚠️ يرجى إدخال اسم العميل ورقم الهاتف!");
+    // 1. تأكيد البيانات
+    if (!nameInput.value.trim()) {
+        alert("⚠️ يرجى كتابة اسم العميل!");
         return;
     }
 
-    // 3. تجهيز بيانات العميل
-    const newClient = {
-        name: nameInput.value,
-        phone: phoneInput.value,
-        address: addrInput.value || 'لا يوجد عنوان',
-        notes: notesInput.value || '',
-        date: new Date()
-        // 🔴 ملحوظة: مبعتناش type: 'transaction' -> عشان يروح لورقة العملاء (الورقة الأولى)
-    };
-
-    // تغيير شكل الزرار عشان تعرف إنه شغال
-    const btn = document.querySelector('button[onclick="saveCustomerLocal()"]');
-    if (btn) {
-        var originalText = btn.innerText;
-        btn.innerText = "جاري الحفظ...";
-        btn.disabled = true;
+    // 2. منطق العنوان الذكي
+    let finalAddr = addrInput.value.trim();
+    if (finalAddr === "") {
+        finalAddr = "استلام من المعرض";
     }
 
-    // 4. الإرسال لجوجل شيت
+    // 3. تغيير نص الزرار
+    const originalText = saveBtn.innerText;
+    saveBtn.innerText = "جاري الحفظ...";
+    saveBtn.disabled = true;
+
+    // 4. تجهيز العميل (التعديل هنا 👇)
+    const newClient = {
+        name: nameInput.value.trim(),
+
+        // 🔴 ضفنا ( ' ) قبل الرقم عشان الصفر مايتحذفش في جوجل شيت
+        phone: "'" + phoneInput.value,
+
+        address: finalAddr,
+        notes: notesInput.value.trim() || '',
+        date: new Date()
+    };
+
+    // 5. الإرسال لجوجل شيت
     if (typeof scriptURL !== 'undefined') {
         fetch(scriptURL, {
             method: 'POST',
             mode: 'no-cors',
             body: JSON.stringify(newClient)
         }).then(() => {
-            alert("✅ تم إضافة العميل بنجاح للقائمة!");
+            alert("✅ تم إضافة العميل بنجاح!");
 
-            // إضافة العميل للشاشة فوراً (تحديث محلي)
+            // أ: تحديث الجدول محلياً
             customers.push({
                 ...newClient,
+                // بنشيل العلامة واحنا بنعرض عشان شكلك المحلي يبقى نضيف
+                phone: newClient.phone.replace("'", ""),
                 id: Date.now(),
                 date: new Date().toLocaleDateString('en-GB')
             });
+            updateDashboardUI();
 
-            updateDashboardUI(); // تحديث الجدول (سيظهر العميل الجديد في الأعلى بسبب التعديل)
-
-            // تنظيف الخانات
+            // ب: تنظيف الخانات
             nameInput.value = "";
             phoneInput.value = "";
             addrInput.value = "";
             notesInput.value = "";
 
-            if (btn) {
-                btn.innerText = originalText;
-                btn.disabled = false;
-            }
+            // ج: إعادة تعيين الحالة
+            const feedback = document.getElementById('phone-feedback');
+            if (feedback) feedback.innerText = "";
+            phoneInput.classList.remove('valid', 'invalid', 'warning');
 
-            // إعادة تحميل البيانات لضمان التزامن
+            saveBtn.innerText = originalText;
+            saveBtn.disabled = true;
+
+            // د: مزامنة احتياطية
             setTimeout(loadCustomersFromSheet, 1000);
 
         }).catch(error => {
             console.error("Error:", error);
             alert("❌ حدث خطأ في الاتصال");
-            if (btn) {
-                btn.innerText = originalText;
-                btn.disabled = false;
-            }
+            saveBtn.innerText = originalText;
+            saveBtn.disabled = false;
         });
     } else {
         alert("رابط السيرفر غير موجود!");
-        if (btn) btn.disabled = false;
+        saveBtn.innerText = originalText;
+        saveBtn.disabled = false;
     }
 }
+
+// ============================================================
+// كود "المراقب الذكي" (يوضع في نهاية الملف)
+// يتحكم في ألوان خانة الهاتف وقفل الزرار
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', function () {
+    const phoneInput = document.getElementById('cust-phone');
+    const feedback = document.getElementById('phone-feedback');
+    const saveBtn = document.getElementById('btn-save-cust');
+
+    // التأكد من وجود العناصر قبل التشغيل
+    if (phoneInput && saveBtn && feedback) {
+
+        // 1. قفل الزرار في البداية
+        saveBtn.disabled = true;
+
+        // 2. مراقبة الكتابة
+        phoneInput.addEventListener('input', function () {
+            // مسح الحروف والإبقاء على الأرقام فقط
+            this.value = this.value.replace(/[^0-9]/g, '');
+            const val = this.value;
+
+            // تحديد النوع (موبايل أم أرضي)
+            let requiredLength = 0;
+            let typeText = "";
+
+            if (val.startsWith('05')) {
+                requiredLength = 10;
+                typeText = "موبايل";
+            } else if (val.startsWith('04')) {
+                requiredLength = 9;
+                typeText = "أرضي";
+            }
+
+            // لو مسح الكلام كله -> ارجع للوضع الصامت
+            if (val.length === 0) {
+                resetValidationState();
+                return;
+            }
+
+            // تطبيق القواعد
+            if (requiredLength === 0) {
+                // البداية غلط
+                setValidationStatus("error", "❌ يجب أن يبدأ بـ 05 أو 04");
+            } else if (val.length < requiredLength) {
+                // الطول ناقص
+                const remaining = requiredLength - val.length;
+                setValidationStatus("warning", `⚠️ ${typeText}: باقي ${remaining} أرقام`);
+            } else if (val.length > requiredLength) {
+                // الطول زايد (للأرضي خصوصاً)
+                setValidationStatus("error", `❌ رقم الـ${typeText} ${requiredLength} أرقام فقط`);
+            } else {
+                // الرقم سليم 100%
+                setValidationStatus("success", `✅ رقم ${typeText} صحيح`);
+            }
+        });
+    }
+
+    // --- دوال مساعدة داخلية للتلوين ---
+
+    function setValidationStatus(status, msg) {
+        feedback.innerText = msg;
+        phoneInput.classList.remove('valid', 'invalid', 'warning');
+
+        if (status === "success") {
+            feedback.style.color = '#2ecc71';      // أخضر
+            phoneInput.classList.add('valid');
+            saveBtn.disabled = false;              // ✅ افتح الزرار
+        } else if (status === "warning") {
+            feedback.style.color = '#f39c12';      // برتقالي
+            phoneInput.classList.add('warning');
+            saveBtn.disabled = true;               // 🔒 اقفل الزرار
+        } else {
+            feedback.style.color = '#e74c3c';      // أحمر
+            phoneInput.classList.add('invalid');
+            saveBtn.disabled = true;               // 🔒 اقفل الزرار
+        }
+    }
+
+    function resetValidationState() {
+        feedback.innerText = "";
+        phoneInput.classList.remove('valid', 'invalid', 'warning');
+        saveBtn.disabled = true;
+    }
+});

@@ -14,7 +14,7 @@
 <body>
 
     <aside class="sidebar">
-        <div class="logo-area"><span>احمد ابو الجمل</span></div>
+        <div class="logo-area"><span>الفارس للمفروشات</span></div>
         <nav class="side-nav">
             <a href="#" class="active" onclick="showSection('dashboard-section', this)">
                 <i class="fas fa-chart-pie"></i> الإحصائيات
@@ -24,6 +24,9 @@
             </a>
             <a href="#" onclick="showSection('calc-section', this)">
                 <i class="fas fa-calculator"></i> الحاسبة الذكية
+            </a>
+            <a href="#" onclick="showSection(' this)">
+                <i class="fas fa-calculator"></i> المتابعة
             </a>
         </nav>
     </aside>
@@ -82,12 +85,20 @@
 
             <div class="form-container">
                 <div class="inputs-grid">
-                    <input type="text" id="cust-name" placeholder="اسم العميل">
-                    <input type="text" id="cust-phone" placeholder="رقم الهاتف">
-                    <input type="text" id="cust-address" placeholder="العنوان">
+                    <input type="text" id="cust-name" placeholder="اسم العميل *" required>
+
+                    <div style="position: relative;">
+                        <input type="tel" id="cust-phone" placeholder="رقم الهاتف (05... أو 04...)" dir="ltr"
+                            style="text-align: right;" maxlength="10">
+                        <small id="phone-feedback"></small>
+                    </div>
+
+                    <input type="text" id="cust-address" placeholder="العنوان (اختياري)">
                     <input type="text" id="cust-notes" placeholder="ملاحظات">
                 </div>
-                <button class="primary-btn" onclick="saveCustomerLocal()">إضافة عميل جديد</button>
+
+                <button id="btn-save-cust" class="primary-btn" onclick="saveCustomerLocal()" disabled>إضافة عميل
+                    جديد</button>
             </div>
 
             <div class="table-container">
@@ -114,13 +125,13 @@
                 <button class="tab-btn" onclick="openTab(event, 'wall-tab')">حاسبة ورق الجدران</button>
             </div>
 
-            <div id="curtain-tab" class="tab-content active">
+            <div id="curtain-tab" class="tab-content" style="display: block;">
+
                 <div id="curtain-calculator" class="calculator-wrapper">
 
                     <h2 class="section-title"> حاسبة الستائر</h2>
 
                     <div id="curtains-wrapper">
-
                         <div class="curtain-card" data-curtain-id="1">
                             <h3>ستارة رقم 1</h3>
 
@@ -235,7 +246,126 @@
                 </div>
             </div>
 
-            <div id="carpet-tab" class="tab-content"></div>
+
+            <div id="carpet-tab" class="tab-content" style="display: none;">
+                <div>
+
+                    <div class="calculator-wrapper">
+
+                        <h2 class="section-title">
+                            <i class="fas fa-layer-group"></i> حاسبة السجاد (شامل الضريبة)
+                        </h2>
+
+                        <div class="calc-card">
+                            <h3><i class="fas fa-plus-circle"></i> إضافة غرفة / سجادة</h3>
+
+                            <div class="inputs-grid">
+                                <input type="text" id="carpet-room-name" placeholder="اسم الغرفة (مثال: المجلس) *"
+                                    required>
+                                <input type="number" id="carpet-width" placeholder="العرض (متر) *" step="0.01">
+                                <input type="number" id="carpet-length" placeholder="الطول (متر) *" step="0.01">
+                                <input type="number" id="carpet-price" placeholder="سعر المتر (درهم) *" step="0.01">
+                            </div>
+
+                            <button class="secondary-btn" onclick="addCarpetRoom()"
+                                style="margin-top: 15px; width: 100%;">
+                                <i class="fas fa-calculator"></i> حساب وإضافة للجدول
+                            </button>
+                        </div>
+
+                        <div id="carpet-preview-area" class="preview-container glass" style="display:none;">
+                            <h3 class="preview-title"><i class="fas fa-list"></i> تفاصيل الغرف</h3>
+
+                            <div class="table-container">
+                                <table id="carpet-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>الغرفة</th>
+                                            <th>المساحة (m²)</th>
+                                            <th>سعر المتر</th>
+                                            <th>الإجمالي (شامل الضريبة)</th>
+                                            <th>حذف</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="carpet-body"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="preview-summary">
+                                <span>الإجمالي النهائي للطلب:</span>
+                                <strong id="carpet-grand-total">0.00</strong> <span>د.إ</span>
+                            </div>
+                        </div>
+
+                        <div id="carpet-linking-area" class="linking-section glass"
+                            style="display:none; margin-top: 20px;">
+
+                            <div id="carpet-selected-client-card" class="selected-client-box" style="display:none;">
+                                <div class="client-info">
+                                    <span class="icon"><i class="fas fa-user-check"></i></span>
+                                    <div>
+                                        <h4 id="carpet-client-name">اسم العميل</h4>
+                                        <p id="carpet-client-phone">050xxxxxxx</p>
+                                    </div>
+                                </div>
+                                <button class="change-btn" onclick="resetCarpetClientSelection()">تغيير</button>
+                            </div>
+
+                            <div id="carpet-search-box-container" class="search-container">
+                                <label style="display:block; margin-bottom:10px; color:var(--gold);">
+                                    👤 لمن فاتورة السجاد؟ (ابحث برقم الهاتف):
+                                </label>
+                                <div class="search-wrapper" style="position: relative;">
+                                    <input type="tel" id="carpet-search-input" dir="ltr"
+                                        style="text-align: right; letter-spacing: 2px; font-weight: bold; width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #d3bb60; background: rgba(255,255,255,0.05); color: #fff;"
+                                        placeholder="05xxxxxxxx" oninput="handleCarpetSearch(this.value)">
+
+                                    <div id="carpet-search-results" class="dropdown-list"></div>
+                                </div>
+                            </div>
+
+                            <div class="final-actions" style="margin-top: 20px; text-align: left;">
+                                <button id="btn-save-carpet" class="primary-btn" disabled
+                                    onclick="saveCarpetTransaction()" style="background-color: #2ecc71;">
+                                    <i class="fas fa-save"></i> حفظ فاتورة السجاد
+                                </button>
+                                <div class="actions-row"
+                                    style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+
+                                    <button class="secondary-btn"
+                                        onclick="document.getElementById('carpet-room-name').focus(); window.scrollTo(0,0);">
+                                        <i class="fas fa-plus"></i> إضافة قياس جديد
+                                    </button>
+
+                                    <button class="primary-btn" onclick="renderCarpetTable()">
+                                        <i class="fas fa-calculator"></i> احسب السعر
+                                    </button>
+
+                                    <button class="primary-btn gold" onclick="exportCarpetPDF()">
+                                        <i class="fas fa-file-download"></i> تنزيل الكوتيشن
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="wall-tab" class="tab-content" style="display: none;">
+                <div style="text-align: center; padding: 50px; color: #fff;">
+                    <i class="fas fa-scroll" style="font-size: 3rem; margin-bottom: 15px; color: var(--gold);"></i>
+                    <h3>حاسبة ورق الجدران</h3>
+                    <p>قريباً...</p>
+                </div>
+            </div>
+
+        </section>
+
+        <div id="carpet-tab" class="tab-content"></div>
         </section>
     </main>
 
@@ -250,11 +380,11 @@
                 <input type="text" id="quick-name" placeholder="اسم العميل *" required>
                 <input type="tel" id="quick-phone" placeholder="رقم الهاتف *" required>
                 <input type="text" id="quick-address" placeholder="العنوان (الإمارة - المنطقة)">
-                <textarea id="quick-notes" placeholder="ملاحظات (مثال: يفضل الاتصال بعد الظهر)" rows="2"></textarea>
+                <textarea id="quick-notes" placeholder="ملاحظات (مثال: يفضل الاتصال بعد الظهر)" rows="1"></textarea>
             </div>
 
             <div>
-                <button onclick="saveQuickClient()">حفظ واختيار العميل</button>
+                <button class="one" onclick="saveQuickClient()">حفظ واختيار العميل</button>
             </div>
         </div>
     </div>
